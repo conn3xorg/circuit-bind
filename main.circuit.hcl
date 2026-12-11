@@ -28,11 +28,6 @@ locals {
   os     = { for name, h in var.hosts : name => try(h.os, data.conn3x_host.facts[name].os_id) }
   debian = { for name, o in local.os : name => contains(["debian", "ubuntu"], o) }
 
-  # Fedora installs BIND's unit as bind.service and points named.service at
-  # it through alternatives, which systemd sees as a second, separate unit
-  # that can't be enabled. The real one is the one to manage.
-  unit = { for name, o in local.os : name => o == "fedora" ? "bind" : "named" }
-
   group         = { for name, d in local.debian : name => d ? "bind" : "named" }
   conf          = { for name, d in local.debian : name => d ? "/etc/bind/named.conf" : "/etc/named.conf" }
   directory     = { for name, d in local.debian : name => d ? "/var/cache/bind" : "/var/named" }
@@ -210,7 +205,7 @@ circuit "bind" {
   # Debian and Ubuntu answer to bind9 as well, an alias of named.
   step "running" {
     service {
-      name    = local.unit[each.key]
+      name    = "named"
       state   = "started"
       enabled = true
     }
@@ -221,7 +216,7 @@ circuit "bind" {
   # for each zone whose serial went up.
   handler "reload" {
     service {
-      name   = local.unit[each.key]
+      name   = "named"
       action = "reload"
     }
   }
