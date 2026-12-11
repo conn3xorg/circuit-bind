@@ -30,9 +30,10 @@ data "conn3x_host" "facts" {
 
 locals {
   # A host object's os stands in for the facts of a host created in the
-  # same plan, which can't be read until it exists.
-  os     = { for name, h in var.hosts : name => try(h.os, data.conn3x_host.facts[name].os_id) }
-  debian = { for name, o in local.os : name => contains(["debian", "ubuntu"], o) }
+  # same plan, which can't be read until it exists. Otherwise os_family,
+  # not os_id, picks the branch, so a Debian derivative such as Linux
+  # Mint takes Debian's.
+  debian = { for name, h in var.hosts : name => try(contains(["debian", "ubuntu"], h.os), data.conn3x_host.facts[name].os_family == "debian") }
 
   group         = { for name, d in local.debian : name => d ? "bind" : "named" }
   conf          = { for name, d in local.debian : name => d ? "/etc/bind/named.conf" : "/etc/named.conf" }
