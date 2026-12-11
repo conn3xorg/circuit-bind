@@ -6,7 +6,7 @@ A Conn3x circuit that runs BIND 9 as an authoritative DNS server, from your dist
 
 Recursion is off, so BIND answers for its own zones and refuses everything else. If you want a resolver for your network, [circuit-unbound](https://github.com/conn3xorg/circuit-unbound) is the one to reach for.
 
-The same settings land on Debian, Ubuntu, Fedora and Rocky Linux. The circuit picks the parts that differ: `/etc/bind` or `/etc/named.conf`, `/var/lib/bind` or `/var/named`, the `bind` or `named` user, and the unit's name. Every zone goes through `named-checkzone`, and the config through `named-checkconf`, before BIND sees either.
+The same settings land on Debian, Ubuntu, Fedora and Rocky Linux. The circuit picks the parts that differ: `/etc/bind` or `/etc/named.conf`, `/var/lib/bind` or `/var/named`, and the `bind` or `named` user. Every zone goes through `named-checkzone`, and the config through `named-checkconf`, before BIND sees either.
 
 ## Usage
 
@@ -136,8 +136,6 @@ On each host, in order:
 Secondaries keep their copies in `/var/cache/bind` on Debian and Ubuntu, `/var/named/slaves` on the Red Hat family, both written by BIND itself.
 
 The config replaces the distribution's own `named.conf`. Debian's `named.conf.options` and `named.conf.local` are no longer read, and neither are the Red Hat family's `named.rfc1912.zones` and root hints, which only matter to recursion. The Red Hat family's system-wide crypto policy is still included. `rndc` keeps working as root through the key each distribution makes on its own.
-
-On Fedora, the package installs BIND's unit as `bind.service` and points `named.service` at it through alternatives, which systemd sees as a second unit of its own. The circuit manages `bind.service` there, and `named` everywhere else.
 
 ### BIND versions
 
